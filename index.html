@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title></title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Great+Vibes&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --rose: #e24b78;
+      --rose-deep: #b42356;
+      --ink: #4a2233;
+      --blush: #fff6f9;
+      --card: rgba(255, 250, 252, 0.86);
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      color: var(--ink);
+      font-family: "Outfit", sans-serif;
+      background:
+        radial-gradient(900px 520px at 8% -10%, #ffd0e4 0%, transparent 60%),
+        radial-gradient(800px 480px at 110% 0%, #ffc1d8 0%, transparent 55%),
+        radial-gradient(700px 500px at 50% 115%, #f7a8c8 0%, transparent 50%),
+        linear-gradient(180deg, #fff8fb 0%, #ffe4ef 48%, #ffd3e4 100%);
+      overflow-x: hidden;
+    }
+
+    button, .gate-card { font-family: inherit; }
+
+    /* ---------- opening dialogue ---------- */
+    .gate {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background:
+        radial-gradient(500px 280px at 50% 42%, rgba(255, 255, 255, 0.55), transparent 70%),
+        linear-gradient(180deg, #fff5f8, #ffd9e8);
+      transition: opacity 0.7s ease, visibility 0.7s ease;
+    }
+    .gate.leaving { opacity: 0; visibility: hidden; }
+
+    .gate-card {
+      position: relative;
+      width: min(440px, 100%);
+      border: 0;
+      cursor: pointer;
+      text-align: center;
+      color: var(--ink);
+      background: rgba(255, 255, 255, 0.78);
+      border-radius: 28px;
+      padding: 42px 36px 36px;
+      box-shadow:
+        0 24px 60px rgba(190, 50, 100, 0.16),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.9);
+      animation: rise 0.8s ease both, floaty 4.5s ease-in-out 0.8s infinite;
+    }
+    .gate-card::after {
+      content: "";
+      position: absolute;
+      left: 48px;
+      bottom: -14px;
+      width: 28px;
+      height: 28px;
+      background: rgba(255, 255, 255, 0.78);
+      clip-path: polygon(0 0, 100% 0, 0 100%);
+      filter: drop-shadow(0 10px 8px rgba(190, 50, 100, 0.08));
+    }
+    .gate-card:hover { transform: translateY(-2px); }
+    .gate-card:focus-visible {
+      outline: 3px solid #f48fb1;
+      outline-offset: 4px;
+    }
+
+    .pulse-heart {
+      display: inline-block;
+      font-size: 34px;
+      color: var(--rose);
+      animation: beat 1.15s ease-in-out infinite;
+    }
+    .gate-line {
+      margin: 18px 0 8px;
+      font-family: "Cormorant Garamond", serif;
+      font-size: clamp(30px, 6vw, 42px);
+      font-weight: 600;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+    }
+    .gate-tap {
+      margin: 0;
+      letter-spacing: 0.22em;
+      text-transform: lowercase;
+      font-size: 25px;
+      color: var(--rose-deep);
+      animation: shimmer 2.2s ease-in-out infinite;
+    }
+
+    /* ---------- story ---------- */
+    .story {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      padding: 72px 20px 80px;
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity 0.9s ease, transform 0.9s ease;
+    }
+    .story.show { opacity: 1; transform: none; }
+    .story[hidden], .gate[hidden] { display: none; }
+
+    .sky {
+      pointer-events: none;
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .floater {
+      position: absolute;
+      top: -8vh;
+      color: #ee6f98;
+      animation-name: drift;
+      animation-timing-function: linear;
+      animation-iteration-count: infinite;
+      text-shadow: 0 8px 16px rgba(214, 70, 120, 0.18);
+      user-select: none;
+    }
+    .spark {
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 0 10px 3px rgba(255, 182, 206, 0.9);
+      animation: twinkle 2.8s ease-in-out infinite;
+    }
+    .halo {
+      pointer-events: none;
+      position: absolute;
+      inset: -70px -40px auto;
+      height: 280px;
+      z-index: 0;
+    }
+    .orbit {
+      position: absolute;
+      left: 50%;
+      top: 80px;
+      width: 180px;
+      height: 180px;
+      margin-left: -90px;
+      animation: spin 22s linear infinite;
+    }
+    .orbit span {
+      position: absolute;
+      left: 50%;
+      top: 0;
+      color: #f06292;
+      font-size: 18px;
+      transform-origin: 0 90px;
+    }
+    .orbit.slow { animation-duration: 34s; animation-direction: reverse; width: 260px; height: 260px; margin-left: -130px; top: 40px; }
+    .orbit.slow span { transform-origin: 0 130px; font-size: 14px; color: #d4527a; }
+    .wings {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: minmax(108px, 168px) minmax(0, 680px) minmax(108px, 168px);
+      column-gap: clamp(14px, 2.4vw, 36px);
+      align-items: start;
+      width: min(1140px, 100%);
+      margin: 0 auto;
+    }
+
+    .stage {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      margin: 0;
+    }
+
+    .gallery {
+      position: sticky;
+      top: 14px;
+      height: calc(100vh - 86px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      z-index: 2;
+    }
+    .gallery.right { align-items: flex-end; }
+
+    .frame {
+      --tilt: -4deg;
+      --shift: 0px;
+      position: relative;
+      flex: 1 1 0;
+      min-height: 0;
+      width: calc(100% - 12px);
+      max-width: 168px;
+      margin: 0 0 0 var(--shift);
+      padding: 8px 8px 12px;
+      border-radius: 6px 6px 8px 8px;
+      background: linear-gradient(180deg, #fffefe 0%, #fff6f8 100%);
+      box-shadow:
+        0 16px 28px rgba(160, 40, 80, 0.16),
+        0 2px 0 rgba(255, 255, 255, 0.9) inset;
+      transform: rotate(var(--tilt));
+      animation: frame-float 6.5s ease-in-out infinite;
+      animation-delay: var(--delay, 0s);
+      display: flex;
+      flex-direction: column;
+    }
+    .gallery.right .frame { margin: 0 var(--shift) 0 0; }
+    .frame::before {
+      content: "";
+      position: absolute;
+      top: -11px;
+      left: 50%;
+      width: 58px;
+      height: 18px;
+      transform: translateX(-50%) rotate(var(--tape-tilt, -6deg));
+      background: var(--tape, rgba(255, 183, 206, 0.82));
+      border-radius: 2px;
+      box-shadow: 0 1px 1px rgba(120, 30, 60, 0.08);
+      opacity: 0.92;
+    }
+    .frame::after {
+      content: "";
+      position: absolute;
+      right: 12px;
+      bottom: 7px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #ffd0e0, #e24b78 70%);
+      box-shadow: 0 1px 2px rgba(180, 40, 80, 0.25);
+    }
+
+    .window {
+      position: relative;
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow: hidden;
+      border-radius: 2px;
+      background:
+        radial-gradient(120px 80px at 50% 40%, rgba(255, 255, 255, 0.7), transparent 70%),
+        linear-gradient(160deg, #ffe3ee, #f7b7ce 55%, #f3a0c0);
+    }
+    .window img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0;
+      transform: scale(1.08);
+      transition: opacity 1.15s ease;
+    }
+    .window img.show {
+      opacity: 1;
+      animation: ken 9s ease-in-out infinite alternate;
+    }
+    .window::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: #fff;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .frame.flash .window::after { animation: shutter 0.55s ease; }
+
+    .frame.empty .window::before {
+      content: "♥";
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      color: rgba(255, 255, 255, 0.85);
+      font-size: 28px;
+    }
+
+    @keyframes frame-float {
+      0%, 100% { transform: rotate(var(--tilt)) translateY(0); }
+      50% { transform: rotate(calc(var(--tilt) + 1.4deg)) translateY(-9px); }
+    }
+    @keyframes ken {
+      from { transform: scale(1.04) translate3d(0, 0, 0); }
+      to { transform: scale(1.16) translate3d(-2%, -1.5%, 0); }
+    }
+    @keyframes shutter {
+      0% { opacity: 0.0; }
+      18% { opacity: 0.72; }
+      100% { opacity: 0; }
+    }
+
+    .kicker {
+      margin: 0 0 18px;
+      text-align: center;
+      font-family: "Great Vibes", cursive;
+      font-size: clamp(46px, 8vw, 72px);
+      color: var(--rose-deep);
+      font-weight: 400;
+    }
+
+    .letter {
+      position: relative;
+      min-height: 220px;
+      padding: clamp(28px, 5vw, 52px);
+      border-radius: 30px;
+      background: var(--card);
+      backdrop-filter: blur(10px);
+      box-shadow:
+        0 30px 80px rgba(180, 40, 90, 0.14),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.95);
+      margin: 0;
+      font-family: "Cormorant Garamond", serif;
+      font-size: clamp(22px, 3vw, 28px);
+      line-height: 1.55;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    .letter::before,
+    .letter::after {
+      content: "♥";
+      position: absolute;
+      color: #f48fb1;
+      font-size: 18px;
+      font-family: "Outfit", sans-serif;
+    }
+    .letter::before { top: 16px; left: 18px; }
+    .letter::after { right: 18px; bottom: 14px; }
+    .letter:empty::before {
+      content: "Your message will appear here.";
+      position: static;
+      display: block;
+      color: rgba(74, 34, 51, 0.35);
+      font-style: italic;
+      font-size: 22px;
+    }
+
+    .ask {
+      margin-top: 54px;
+      display: grid;
+      justify-items: center;
+    }
+    .prompt {
+      margin: 0 0 18px;
+      text-align: center;
+      font-family: "Cormorant Garamond", serif;
+      font-size: clamp(32px, 5vw, 46px);
+      font-weight: 600;
+    }
+    .dialogue {
+      width: min(420px, 100%);
+      padding: 22px;
+      border-radius: 26px 26px 26px 8px;
+      background: rgba(255, 255, 255, 0.8);
+      box-shadow:
+        0 18px 50px rgba(180, 40, 90, 0.14),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.9);
+      animation: rise 0.8s ease 0.2s both;
+    }
+    .choices {
+      display: flex;
+      gap: 12px;
+    }
+    .choices button {
+      flex: 1;
+      border: 0;
+      cursor: pointer;
+      border-radius: 999px;
+      padding: 14px 18px;
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+    .yes {
+      color: white;
+      background: linear-gradient(180deg, #ff6b98, #e23b70);
+      box-shadow: 0 10px 24px rgba(210, 50, 100, 0.35);
+    }
+    .no {
+      color: var(--rose-deep);
+      background: #ffe4ee;
+    }
+
+    .highlightt {
+  background-color: #fde047;
+  color: #111827;
+  padding: 0.1em 0.25em;
+  border-radius: 3px;
+}
+    .choices button:hover { transform: translateY(-2px); }
+    .choices button:disabled { opacity: 0.6; cursor: default; transform: none; }
+    .reply {
+      margin: 16px 0 0;
+      text-align: center;
+      font-family: "Cormorant Garamond", serif;
+      font-size: 24px;
+      line-height: 1.4;
+    }
+    .reply[hidden] { display: none; }
+    .gate-dog {
+  width: 160px;
+  height: 180px;
+  object-fit: cover;
+  object-position: center top;
+  border-radius: 50%; /* Makes it a clean circle; use 14px for a rounded square */
+  display: block;
+  margin: 0 auto 12px auto;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+} 
+
+    .sound {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      z-index: 30;
+      width: 48px;
+      height: 48px;
+      border: 0;
+      border-radius: 50%;
+      cursor: pointer;
+      color: var(--rose-deep);
+      background: rgba(255, 255, 255, 0.9);
+      box-shadow: 0 10px 24px rgba(180, 40, 90, 0.18);
+      font-size: 18px;
+    }
+    .sound.muted { opacity: 0.7; }
+
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(18px) scale(0.98); }
+      to { opacity: 1; transform: none; }
+    }
+    @keyframes floaty {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+    @keyframes beat {
+      0%, 100% { transform: scale(1); }
+      40% { transform: scale(1.18); }
+    }
+    @keyframes shimmer {
+      0%, 100% { opacity: 0.45; }
+      50% { opacity: 1; }
+    }
+    @keyframes drift {
+      0% { transform: translateY(0) rotate(0deg); }
+      100% { transform: translateY(115vh) rotate(240deg); }
+    }
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.15; transform: scale(0.7); }
+      50% { opacity: 1; transform: scale(1); }
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    @media (max-width: 860px) {
+      .wings {
+        grid-template-columns: 1fr;
+        row-gap: 18px;
+      }
+      .gallery {
+        position: static;
+        height: auto;
+        flex-direction: row;
+        justify-content: center;
+        align-items: stretch;
+        gap: 10px;
+      }
+      .gallery.left { order: -2; }
+      .gallery.right { order: -1; }
+      .frame {
+        flex: none;
+        width: 30%;
+        max-width: 120px;
+        height: auto;
+        margin: 0;
+        padding: 6px 6px 10px;
+      }
+      .window { aspect-ratio: 3 / 4; flex: none; }
+      .frame::before { width: 36px; height: 12px; top: -8px; }
+      .frame::after { display: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!--
+    BACKGROUND SONG
+    Put the file here:  audio/song.mp3
+    (same folder as this page, inside the "audio" folder, named exactly song.mp3)
+    One song starts when the page opens, then keeps looping.
+  -->
+  <audio id="song" src="audio/song.mp3" loop preload="auto"></audio>
+
+  <section class="gate" id="gate">
+    <button class="gate-card" id="open" type="button">
+      <span class="pulse-heart" aria-hidden="true">♥</span>
+      <p class="gate-line">It's my life's biggest risk</p>
+      <img src="photos/dog.jpg" alt="Cute dog with sunflowers" class="gate-dog" />
+      <p class="gate-tap">Tap to see</p>
+
+    </button>
+  </section>
+
+  <main class="story" id="story" hidden>
+    <div class="sky" id="sky" aria-hidden="true"></div>
+    <div class="wings">
+    <aside class="gallery left" aria-label="Photos">
+      <figure class="frame empty" style="--tilt:-7deg; --shift:10px; --delay:0s; --tape:#f8c3d6; --tape-tilt:-8deg"></figure>
+      <figure class="frame empty" style="--tilt:4deg; --shift:-6px; --delay:-2.1s; --tape:#f3d7a4; --tape-tilt:5deg"></figure>
+      <figure class="frame empty" style="--tilt:-3deg; --shift:8px; --delay:-4.2s; --tape:#e7d4f7; --tape-tilt:-3deg"></figure>
+    </aside>
+    <div class="stage">
+      <div class="halo" aria-hidden="true">
+        <div class="orbit" id="orbitA"></div>
+        <div class="orbit slow" id="orbitB"></div>
+      </div>
+      <p class="kicker"></p>
+
+      <pre class="letter" id="letter">Shreya Di, before this year ends I want to tell you something,
+It has been 5 years since the day I saw you for the first time. <span class="highlightt">The very moment I saw you, you had me.</span>
+It's very embarrassing for me to write all this. I don't know how you would take this or how you would look at me after reading all this, I was waiting for a moment when I feel I have done something in life and I had to wait for 5 years & it was all planned ki jab job lagegi  tab itna bada risk lunga :)
+
+I never talked about this feeling to anyone in banaras naa hee didi na hee mummy but At one point of time, I told Bittu how I feel about you, but she said that you probably wouldn't like me and may not have interest in a guy like me especially since I'm younger than you. <span class="highlightt">But in college all my seniors and friends knows about you. Knows who "Shreya" is !.</span>
+
+You are the most generous and prettiest girl i have  ever seen. If you are completely uninterested, this all will look immature to you and probably you will judge my character negatively.
+But All these years I never stopped thinking about you and never got into any girl in college, indeed never felt for any girl the way it all happened for you . <span class="highlightt">You blurred everyone.</span>
+
+I know I did many embarrassing stuffs in the past, had miscommunication , sent you unnecessary reels and  messages that you might have felt like ignoring..... I felt it too when any  girl I have no interest, tries to approach me and I find out ways to escape, and I understood how you might have felt when I did the same those days...I was really immature. I even drew your sketch which was too childish and strangely i sent it to you, soch ke badi sharam aty ha...
+
+
+I don't even know how you see me as a person or ever think of ... But I wanted to say this and get rid of what I have for years. <span class="highlightt">You were one of my motivations for all these years.</span> I was waiting for a moment to confess and take this risk aur shayd mai bohot badi galti karha ye sb karke. Maine sb bohot awkward kardia. 
+
+
+I always wanted to be with you. <span class="highlightt">I always wanted to visit the ghats with you</span>, explore different places. I don't want to have a chat only once a year just to wish you Happy Birthday.
+
+Shreya d mujhe pata ha ki apko ye sb bada strange, sudden aur shayd cringe lag rha hoga even i am feeling the same while writing as I never did this in the way I am doing it right now. judge mat kariyega please :) Mai uss way mai likhna chahta tha jisme mai creep na dikhu.
+
+If you are completely uninterested or you have someone else in ur life, I will completely respect that and you may cut off me from everywhere in your life. Agar aap iss message se uncomfortable ya awkard feel karhi ha toh ap mujhe har jagah se block kar skti hae....
+
+I know you are doing well in life and  I am not going to disturb you. I just want to say that I respect you and your family since the very first day. <span class="highlightt">I find you one of the most humble and kind hearted girl, even after not being together at any point of time.</span> I wanted to be with you and wrote everything for that.
+Mai apko  uncomfortable nhi karna chahta and hope you do not get the wrong impression of my character.
+Regret karta hamesha agar ye message nhi bhejta toh... ab sari english khatam ho gyi ....
+
+Bas again one last favour,  Can you keep this message between us only. I have  written all this just for you and I really don't want my things to be shared aur mai bohot dara hua hu ki ye message bhejna bhi chahiye tha ki nhi.... Mujhe nhi pata ap ye sb kis way me dekhne wali hae , but mai na bhej kar regret nhi karna chahta tha. Mujhe pata hai ki apke perception me mera past impression kuch jyda khas nhi hoga but still<span class="highlightt"> I like you </span> aur agar ap mujhe reject karti ha phir bhi you will be my <span class="highlightt">favorite incomplete wish!</span>    
+ </pre>
+      <!-- =================== END OF YOUR MESSAGE =================== -->
+
+      <section class="ask" aria-label="The question">
+        <h2 class="prompt"></h2>
+        <div class="dialogue">
+          <div class="choices" id="choices">
+            <button class="yes" id="yes" type="button">Yes</button>
+            <button class="no" id="no" type="button">No</button>
+          </div>
+          <p class="reply" id="reply" hidden></p>
+        </div>
+      </section>
+    </div>
+    <aside class="gallery right" aria-label="Photos">
+      <figure class="frame empty" style="--tilt:6deg; --shift:8px; --delay:-1s; --tape:#f7c9c0; --tape-tilt:7deg"></figure>
+      <figure class="frame empty" style="--tilt:-5deg; --shift:-4px; --delay:-3.3s; --tape:#f8c3d6; --tape-tilt:-4deg"></figure>
+      <figure class="frame empty" style="--tilt:3.5deg; --shift:6px; --delay:-5s; --tape:#d9efd4; --tape-tilt:3deg"></figure>
+    </aside>
+    </div>
+  </main>
+
+  <button class="sound" id="sound" type="button" aria-label="Pause music">♫</button>
+
+  <form id="mailer" action="https://formsubmit.co/siddharthwizard123@gmail.com" method="POST" target="mailframe" hidden>
+    <input type="hidden" name="_captcha" value="false" />
+    <input type="hidden" name="_template" value="box" />
+    <input type="hidden" name="_subject" id="subjectField" value="" />
+    <input type="text" name="_honey" value="" tabindex="-1" autocomplete="off" />
+    <input type="hidden" name="answer" id="answerField" value="" />
+    <input type="hidden" name="clicked" id="clickedField" value="" />
+  </form>
+  <iframe name="mailframe" title="mail" hidden></iframe>
+
+  <script>
+    const song = document.getElementById("song");
+    const soundBtn = document.getElementById("sound");
+    song.volume = 0.55;
+
+    const tabId = String(Date.now());
+    let playingHere = true;
+    localStorage.setItem("confess-song", tabId);
+    window.addEventListener("storage", (event) => {
+      if (event.key === "confess-song" && event.newValue && event.newValue !== tabId) {
+        playingHere = false;
+        song.pause();
+      }
+    });
+
+    function showPlaying() {
+      soundBtn.classList.remove("muted");
+      soundBtn.textContent = "♫";
+      soundBtn.setAttribute("aria-label", "Pause music");
+    }
+    function showPaused() {
+      soundBtn.classList.add("muted");
+      soundBtn.textContent = "♪";
+      soundBtn.setAttribute("aria-label", "Play music");
+    }
+
+    let starting = false;
+    let needsGesture = false;
+    function startMusic() {
+      if (!playingHere || starting || !song.paused) return;
+      starting = true;
+      const pending = song.play();
+      if (!pending) {
+        starting = false;
+        return;
+      }
+      pending.then(() => {
+        starting = false;
+        needsGesture = false;
+        showPlaying();
+      }).catch(() => {
+        starting = false;
+        needsGesture = true;
+        showPaused();
+      });
+    }
+
+    startMusic();
+    document.addEventListener("pointerdown", (event) => {
+      if (!needsGesture) return;
+      if (event.target.closest && event.target.closest("#sound")) return;
+      startMusic();
+    });
+
+    soundBtn.addEventListener("click", (event) => {
+      event.stopPropagation();
+      if (song.paused) {
+        playingHere = true;
+        localStorage.setItem("confess-song", tabId);
+        startMusic();
+      } else {
+        song.pause();
+        showPaused();
+      }
+    });
+
+    document.getElementById("open").addEventListener("click", () => {
+      const gate = document.getElementById("gate");
+      const story = document.getElementById("story");
+      gate.classList.add("leaving");
+      window.setTimeout(() => {
+        gate.hidden = true;
+        story.hidden = false;
+        requestAnimationFrame(() => story.classList.add("show"));
+      }, 680);
+    });
+
+    const sky = document.getElementById("sky");
+    const glyphs = ["♥", "♡", "✿", "❀", "✦"];
+    for (let i = 0; i < 26; i++) {
+      const el = document.createElement("span");
+      el.className = "floater";
+      el.textContent = glyphs[i % glyphs.length];
+      el.style.left = Math.random() * 100 + "%";
+      el.style.fontSize = (14 + Math.random() * 22) + "px";
+      el.style.animationDuration = (12 + Math.random() * 16) + "s";
+      el.style.animationDelay = (-Math.random() * 24) + "s";
+      el.style.opacity = String(0.28 + Math.random() * 0.5);
+      sky.appendChild(el);
+    }
+    for (let i = 0; i < 18; i++) {
+      const dot = document.createElement("span");
+      dot.className = "spark";
+      dot.style.left = Math.random() * 100 + "%";
+      dot.style.top = Math.random() * 100 + "%";
+      dot.style.animationDelay = (-Math.random() * 3) + "s";
+      sky.appendChild(dot);
+    }
+
+    function ring(id, count, step) {
+      const root = document.getElementById(id);
+      for (let i = 0; i < count; i++) {
+        const s = document.createElement("span");
+        s.textContent = i % 2 ? "♥" : "✿";
+        s.style.transform = "rotate(" + (i * step) + "deg)";
+        root.appendChild(s);
+      }
+    }
+    ring("orbitA", 8, 45);
+    ring("orbitB", 10, 36);
+
+    const yes = document.getElementById("yes");
+    const no = document.getElementById("no");
+    const reply = document.getElementById("reply");
+    const choices = document.getElementById("choices");
+    let sent = false;
+
+    function choose(answer) {
+      if (sent) return;
+      sent = true;
+      yes.disabled = true;
+      no.disabled = true;
+      document.getElementById("subjectField").value = "She answered: " + answer;
+      document.getElementById("answerField").value = answer;
+      document.getElementById("clickedField").value = answer + " was clicked on your proposal page";
+      document.getElementById("mailer").submit();
+      choices.hidden = true;
+      reply.hidden = false;
+      reply.textContent = answer === "Yes"
+        ? "Yes. You just made everything worth it."
+        : "Thank you for telling me. I’ll still be glad I asked.";
+    }
+
+    yes.addEventListener("click", () => choose("Yes"));
+    no.addEventListener("click", () => choose("No"));
+
+    /*
+      PHOTOS
+      Put pictures in the photos folder, named in order:
+      1.jpg, 2.jpg, 3.jpg ... (png and webp work too)
+      The six frames pick from that folder at random and keep changing.
+    */
+    const frames = Array.from(document.querySelectorAll(".gallery .frame"));
+    frames.forEach((frame) => {
+      frame.innerHTML = '<div class="window"><img alt=""><img alt=""></div>';
+    });
+
+    function imageLoads(src) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => resolve(true);
+        img.onerror = () => resolve(false);
+        img.src = src;
+      });
+    }
+
+    async function findPhotos() {
+      const photos = [];
+      let misses = 0;
+      for (let n = 1; misses < 4 && n <= 40; n++) {
+        let found = null;
+        for (const ext of ["jpg", "jpeg", "png", "webp"]) {
+          const src = "photos/" + n + "." + ext;
+          if (await imageLoads(src)) {
+            found = src;
+            break;
+          }
+        }
+        if (found) {
+          photos.push(found);
+          misses = 0;
+        } else {
+          misses += 1;
+        }
+      }
+      return photos;
+    }
+
+    function startFrames(photos) {
+      if (!photos.length) return;
+      const showing = frames.map(() => -1);
+
+      function pick(index) {
+        const busy = new Set(showing);
+        let choices = [];
+        for (let i = 0; i < photos.length; i++) {
+          if (i !== showing[index] && !busy.has(i)) choices.push(i);
+        }
+        if (!choices.length) {
+          for (let i = 0; i < photos.length; i++) {
+            if (i !== showing[index]) choices.push(i);
+          }
+        }
+        if (!choices.length) choices = [0];
+        return choices[Math.floor(Math.random() * choices.length)];
+      }
+
+      frames.forEach((frame, index) => {
+        frame.classList.remove("empty");
+        const imgs = frame.querySelectorAll("img");
+        let front = 0;
+
+        function show(photoIndex) {
+          const next = imgs[front ^ 1];
+          const current = imgs[front];
+          next.onload = () => {
+            next.classList.add("show");
+            current.classList.remove("show");
+            front ^= 1;
+            frame.classList.remove("flash");
+            void frame.offsetWidth;
+            frame.classList.add("flash");
+          };
+          next.src = photos[photoIndex];
+          showing[index] = photoIndex;
+        }
+
+        show(pick(index));
+        const later = () => {
+          show(pick(index));
+          window.setTimeout(later, 3200 + Math.random() * 3400);
+        };
+        window.setTimeout(later, 1600 + Math.random() * 2800 + index * 380);
+      });
+    }
+
+    findPhotos().then(startFrames);
+  </script>
+</body>
+</html>

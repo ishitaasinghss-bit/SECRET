@@ -1,0 +1,5 @@
+Put your song in this folder and name it exactly:
+
+song.mp3
+
+The page looks for audio/song.mp3
