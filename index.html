@@ -407,6 +407,83 @@
   padding: 0.1em 0.25em;
   border-radius: 3px;
 }
+/* ---------- 50 Reasons Reveal Section ---------- */
+.likes-section {
+  margin: 34px auto 12px;
+  text-align: center;
+}
+
+.likes-heading {
+  margin: 0 0 16px;
+  font-family: "Cormorant Garamond", serif;
+  font-size: clamp(28px, 4.5vw, 38px);
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.tap-btn {
+  border: 0;
+  cursor: pointer;
+  border-radius: 999px;
+  padding: 13px 32px;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: lowercase;
+  color: white;
+  background: linear-gradient(180deg, #ff6b98, #e23b70);
+  box-shadow: 0 10px 24px rgba(210, 50, 100, 0.32);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.tap-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 28px rgba(210, 50, 100, 0.42);
+}
+
+.likes-card {
+  margin-top: 22px;
+  padding: clamp(24px, 4vw, 40px);
+  border-radius: 28px;
+  background: var(--card);
+  backdrop-filter: blur(10px);
+  box-shadow:
+    0 24px 60px rgba(180, 40, 90, 0.14),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.95);
+  text-align: left;
+  animation: rise 0.6s ease both;
+}
+
+.likes-card[hidden] {
+  display: none;
+}
+
+.likes-list {
+  margin: 0;
+  padding-left: 26px;
+  font-family: "Cormorant Garamond", serif;
+  font-size: clamp(20px, 2.8vw, 25px);
+  line-height: 1.65;
+  color: var(--ink);
+  columns: 2 240px;
+  column-gap: 36px;
+}
+
+.likes-list li {
+  break-inside: avoid;
+  margin-bottom: 6px;
+  padding-left: 4px;
+}
+
+.likes-list li::marker {
+  color: var(--rose);
+  font-weight: 600;
+}
+
+.likes-list li:last-child {
+  font-weight: 600;
+  color: var(--rose-deep);
+}
 .between-photo {
       margin: 22px auto 0;
       padding: 8px;
@@ -570,8 +647,8 @@
       <p class="kicker"></p>
 
       <pre class="letter" id="letter">Shreya Di, before this year ends I want to tell you something,
-It has been 5 years since the day I saw you for the first time. <span class="highlightt">  The very moment I saw you, you had me.</span>🌻
-It's very embarrassing for me to write all this. I don't know how you would take this or how you would look at me after reading all this, I was waiting for a moment when I feel I have done something in life and  <span class="highlightt"> I had to wait for 5 years </span> & it was all planned ki jab job lagegi  tab itna bada risk lunga :)
+It has been 5 years since the day I saw you for the first time.<span class="highlightt"> The very moment I saw you, you had me.</span>🌻
+It's very embarrassing for me to write all this. I don't know how you would take this or how you would look at me after reading all this, I was waiting for a moment when I feel I have done something in life and<span class="highlightt"> I waited for 5 years to send this </span> and it was all planned ki jab job lagegi tab itna bada risk lunga :)
 
 I never talked about this feeling to anyone in banaras naa hee didi na hee mummy but At one point of time, I told Bittu how I feel about you, but she said that you probably wouldn't like me and may not have interest in a guy like me especially since I'm younger than you. <span class="highlightt">But in college all my seniors and friends knows about you. Knows who "Shreya" is !.</span>
 
@@ -586,25 +663,69 @@ I don't even know how you see me as a person or ever think of ... But I wanted t
 
 I always wanted to be with you. <span class="highlightt">I always wanted to visit the ghats with you</span>, explore different places.I want to spend time making you the happiest girl alive.  <span class="highlighttt">I don't want to have chat only once a year just to wish you "Happy Birthday"</span> aur shyad iss sb ke baad wobhi nahi.
 
-Shreya d mujhe pata ha ki apko ye sb bohot strange, sudden aur shayd cringe lag rha hoga even i am feeling the same while writing as I never did this in the way I am doing it right now. judge mat kariyega please :) <span class="highlighttt">Mai uss way mai likhna chahta tha jisme mai creep na dikhu</span>
+Shreya d mujhe pata ha ki apko ye sb bohot strange, sudden aur shayd cringe lag rha hoga even i am feeling the same while writing as I never did this in the way I am doing it right now. judge mat kariyega please :) <span class="highlighttt">Mai uss way mai likhna chahta tha jisme mai creep na dikhu</span> aur shayd maine sb kharab kardia.
 
-If you are completely uninterested or you have someone else in ur life, I will completely respect that and you may cut off me from everywhere in your life. Mai phir apko kabhi disturb nhi karunga. 
+If you are completely uninterested or you have someone else in ur life, I will completely respect that and you may block me from everywhere in your life. Mai phir apko kabhi disturb nhi karunga.I know my limits and the line I shouldn't cross
 
-I know you are doing well in life. I just want to say that I respect you and your family. <span class="highlightt">I find you one of the most humble and kind hearted girl, even after not being together at any point of time.</span> I wanted to be with you and wrote everything for that.
+I know you are doing well in life. I just want to say that I respect you. <span class="highlightt">I find you one of the most humble and kind hearted girl, even after not being together at any point of time.</span> I wanted to be with you and wrote everything for that.
 Mai apko  uncomfortable nhi karna chahta and <span class="highlighttt">hope you do not get the wrong impression of me.</span>
 Regret karta hamesha agar ye message nhi bhejta toh... ab sari english khatam ho gyi .... 10 marks wale question ke lie bhi itna nhi likha.
 
 Bas again one last favour,  <span class="highlighttt">Can you keep this message between us only</span>. I have  written all this just for you and I really don't want my things to be shared aur mai bohot dara hua hu ki ye message bhejna bhi chahiye tha ki nhi.... 
 
-Mujhe nhi pata ap mereko ab kis way me dekhne wali hae, aur vaise bhi I feel ki apke perception me mera past impression kuch khas nhi hoga and I know my limits and the line I shouldn't cross and I am not forcing you too choose me back<span class="highlightt">I just like the way you are </span>and its totally fine if you dont feel the same. This is the message I wanted to send you for years aur pata nhi kaise bhej dia finally. Bohot shocking hoga apke lie ye sb.  
+Mujhe nhi pata ap mereko ab kis way me dekhne wali hae, aur vaise bhi I feel ki apke perception me mera past impression kuch khas nhi hoga and I am not forcing you too choose me back<span class="highlightt">I just like the way you are </span>and its totally fine if you dont feel the same. This is the message I wanted to send you for years aur pata nhi kaise bhej dia finally. Bohot shocking hoga apke lie ye sb. Sorry
  </pre>
       <!-- =================== END OF YOUR MESSAGE =================== -->
       
       <!-- =================== END OF YOUR MESSAGE =================== -->
+<!-- =================== 50 THINGS SECTION =================== -->
+      <section class="likes-section" aria-label="Things I like about you">
+        <h2 class="likes-heading">You know what I like about you the most?</h2>
+        <button class="tap-btn" id="revealLikes" type="button">tap to see</button>
+
+        <div class="likes-card" id="likesCard" hidden>
+          <ol class="likes-list">
+            <li>Your smile</li>
+            <li>Your personality</li>
+            <li>Your beautiful face</li>
+            <li>Your character</li>
+            <li>Your peaceful nature</li>
+            <li>Your eyes</li>
+            <li>Your innocence</li>
+            <li>Your kindness</li>
+            <li>Your voice</li>
+            <li>Your laugh</li>
+            <li>Your sense of humour</li>
+            <li>Your honesty</li>
+            <li>Your simplicity</li>
+            <li>Your patience</li>
+            <li>Your confidence</li>
+            <li>Your way of talking</li>
+            <li>Your little expressions</li>
+            <li>Your cute reactions</li>
+            <li>Your maturity</li>
+            <li>Your positive energy</li>
+            <li>Your beautiful heart</li>
+            <li>Your way of making me smile</li>
+            <li>Your presence</li>
+            <li>Your natural beauty</li>
+            <li>Your dedication</li>
+            <li>Your ability to make me feel special</li>
+            <li>Your respect for others</li>
+            <li>Your strength</li>
+            <li>Your beautiful soul</li>
+            <li>Your little imperfections</li>
+            <li>Your warmth</li>
+            <li>Simply the fact that you're YOU.</li>
+          </ol>
+        </div>
+      </section>
 
       <figure class="between-photo">
         <img src="photos/special.jpg" alt="Special memory photo" />
       </figure>
+      
+     
 
       <section class="ask" aria-label="The question">
       <section class="ask" aria-label="The question">
@@ -653,7 +774,13 @@ Mujhe nhi pata ap mereko ab kis way me dekhne wali hae, aur vaise bhi I feel ki 
         song.pause();
       }
     });
+    const revealBtn = document.getElementById("revealLikes");
+    const likesCard = document.getElementById("likesCard");
 
+    revealBtn.addEventListener("click", () => {
+      likesCard.hidden = false;
+      revealBtn.hidden = true;
+    });
     function showPlaying() {
       soundBtn.classList.remove("muted");
       soundBtn.textContent = "♫";
