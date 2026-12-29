@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#ffe4ef" />
+  <meta name="color-scheme" content="light" />
   <title></title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -449,6 +451,7 @@
       border: 0;
       border-radius: 34px;
       background: transparent;
+      mix-blend-mode: multiply;
       box-shadow:
         0 26px 70px rgba(180, 40, 90, 0.24),
         0 0 0 7px rgba(255, 255, 255, 0.18);
@@ -461,7 +464,7 @@
       color: var(--rose-deep);
     }
     .ask {
-      margin-top: 12px;
+      margin-top: 13px;
       display: grid;
       justify-items: center;
     }
@@ -575,14 +578,14 @@
     (same folder as this page, inside the "audio" folder, named exactly song.mp3)
     One song starts when the page opens, then keeps looping.
   -->
-  <audio id="song" src="audio/song.mp3" loop preload="auto"></audio>
+  <audio id="song" src="audio/song.mp3" loop preload="none"></audio>
 
   <section class="gate" id="gate">
     <button class="gate-card" id="open" type="button">
       <span class="pulse-heart" aria-hidden="true"></span>
       <pre class="gate-line">It's my life's biggest risk</pre>
       <h2>Please use earplugs</h2>
-      <img src="photos/dog.jpg" alt="Cute dog with sunflowers" class="gate-dog" />
+      <img src="photos/dog.webp" alt="Cute dog with sunflowers" class="gate-dog" decoding="async" />
       <p class="gate-tap">Tap to see</p>
       
     </button>
@@ -641,11 +644,11 @@ At last being very honest, I completely feel ki apko mere me interest nhi hai, I
  </pre>
       <!-- =================== END OF YOUR MESSAGE =================== -->
       <figure class="final-art">
-        <img src="photos/7.png" alt="A special memory" />
+        <img src="photos/7.webp" alt="A special memory" loading="lazy" decoding="async" />
                           
       </figure>
       <figure class="between-photo">
-        <img src="photos/special.jpg" alt="Special memory photo" />
+        <img src="photos/special.webp" alt="Special memory photo" loading="lazy" decoding="async" />
       </figure>
       
      
@@ -839,37 +842,14 @@ At last being very honest, I completely feel ki apko mere me interest nhi hai, I
       frame.innerHTML = '<div class="window"><img alt=""><img alt=""></div>';
     });
 
-    function imageLoads(src) {
-      return new Promise((resolve) => {
-        const img = new Image();
-        img.onload = () => resolve(true);
-        img.onerror = () => resolve(false);
-        img.src = src;
-      });
-    }
-
-    async function findPhotos() {
-      const photos = [];
-      let misses = 0;
-      for (let n = 1; misses < 4 && n <= 40; n++) {
-        if (n === 7) continue;
-        let found = null;
-        for (const ext of ["jpg", "jpeg", "png", "webp"]) {
-          const src = "photos/" + n + "." + ext;
-          if (await imageLoads(src)) {
-            found = src;
-            break;
-          }
-        }
-        if (found) {
-          photos.push(found);
-          misses = 0;
-        } else {
-          misses += 1;
-        }
-      }
-      return photos;
-    }
+    const photos = [
+      "photos/1.webp",
+      "photos/2.webp",
+      "photos/3.webp",
+      "photos/4.webp",
+      "photos/5.webp",
+      "photos/6.webp"
+    ];
 
     function startFrames(photos) {
       if (!photos.length) return;
@@ -919,7 +899,7 @@ At last being very honest, I completely feel ki apko mere me interest nhi hai, I
       });
     }
 
-    findPhotos().then(startFrames);
+    startFrames(photos);
     
   </script>
 </body>
